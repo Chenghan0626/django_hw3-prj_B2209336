@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}記帳明細{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">記帳明細</h2>
+        <p class="text-muted mb-0">{{ year }} 年 {{ month }} 月</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'account_book:add_record' %}" class="btn btn-primary">新增一筆記帳</a>
+        <a href="{% url 'account_book:home' %}" class="btn btn-outline-secondary">返回首頁</a>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex gap-2">
+        <a href="{% url 'account_book:record_list' %}?year={{ prev_year }}&month={{ prev_month }}" class="btn btn-outline-secondary btn-sm">上一月</a>
+        <a href="{% url 'account_book:record_list' %}?year={{ next_year }}&month={{ next_month }}" class="btn btn-outline-secondary btn-sm">下一月</a>
+    </div>
+
+{% if selected_date %}
+    <a href="{% url 'account_book:record_list' %}?year={{ year }}&month={{ month }}" class="btn btn-outline-primary btn-sm">查看整月資料</a>
+{% endif %}
+
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">月曆檢視</h5>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle text-center mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>週一</th>
+                    <th>週二</th>
+                    <th>週三</th>
+                    <th>週四</th>
+                    <th>週五</th>
+                    <th>週六</th>
+                    <th>週日</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for week in month_days %}
+                <tr>
+                    {% for day in week %}
+                    <td style="height: 120px; vertical-align: top;" class="{% if day.month != month %}text-muted bg-light{% endif %}">
+                        <div class="fw-bold mb-2">
+                            {% if day.month == month %}
+                                <a href="{% url 'account_book:record_list' %}?year={{ year }}&month={{ month }}&day={{ day.day }}" class="text-decoration-none">
+                                    {{ day.day }}
+                                </a>
+                            {% else %}
+                                {{ day.day }}
+                            {% endif %}
+                        </div>
+
+                        {% for summary_day, summary in daily_summary.items %}
+                            {% if summary_day == day %}
+                                {% if summary.income > 0 %}
+                                    <div class="small text-success">收：{{ summary.income }}</div>
+                                {% endif %}
+                                {% if summary.expense > 0 %}
+                                    <div class="small text-danger">支：{{ summary.expense }}</div>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title text-success">本月收入</h5>
+                <p class="display-6 fw-bold mb-0 text-success">{{ total_income }}</p>
+            </div>
+        </div>
+    </div>
+
+<div class="col-md-4">
+    <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+            <h5 class="card-title text-danger">本月支出</h5>
+            <p class="display-6 fw-bold mb-0 text-danger">{{ total_expense }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-4">
+    <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+            <h5 class="card-title text-primary">本月結餘</h5>
+            <p class="display-6 fw-bold mb-0">{{ balance }}</p>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        {% if selected_date %}
+            <h5 class="card-title mb-3">{{ selected_date }} 的記錄列表</h5>
+        {% else %}
+            <h5 class="card-title mb-3">本月記錄列表</h5>
+        {% endif %}
+
+    {% if records %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>類型</th>
+                        <th>類別</th>
+                        <th>金額</th>
+                        <th>備註</th>
+                        <th>日期</th>
+                        <th>時間</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>
+                            {% if record.record_type == "income" %}
+                                <span class="badge bg-success">收入</span>
+                            {% else %}
+                                <span class="badge bg-danger">支出</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ record.category }}</td>
+                        <td>{{ record.amount }}</td>
+                        <td>{{ record.note|default:"-" }}</td>
+                        <td>{{ record.record_date }}</td>
+                        <td>{{ record.record_time|time:"H:i" }}</td>
+                        <td>
+                            <a href="{% url 'account_book:delete_record' record.pk %}"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('確定要刪除這筆資料嗎？');">
+                                刪除
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-light border mb-0">
+            目前沒有符合條件的記帳資料。
+        </div>
+    {% endif %}
+</div>
+
+</div>
+{% endblock %}

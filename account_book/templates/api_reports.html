@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}API Demo - Monthly Report{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">API 操作頁：月報表</h2>
+        <p class="text-muted mb-0">這頁用來查詢 /api/reports/monthly/</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'account_book:home' %}" class="btn btn-outline-secondary">返回首頁</a>
+        <a href="{% url 'account_book:api_demo_records' %}" class="btn btn-outline-primary">記錄 API Demo</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <h5 class="card-title">查詢指定月份報表</h5>
+        <p class="text-muted small">GET /api/reports/monthly/?year=YYYY&month=MM</p>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">年份</label>
+                <input type="number" class="form-control" id="report-year" value="{{ default_year }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">月份</label>
+                <input type="number" class="form-control" id="report-month" value="{{ default_month }}" min="1" max="12">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button class="btn btn-primary w-100" onclick="loadMonthlyReport()">查詢月報表</button>
+            </div>
+        </div>
+
+        <pre class="bg-light p-3 border rounded mt-4 mb-0" id="report-result" style="min-height: 300px; white-space: pre-wrap;"></pre>
+    </div>
+</div>
+
+<script>
+function prettyPrint(targetId, data) {
+    document.getElementById(targetId).textContent = JSON.stringify(data, null, 2);
+}
+
+async function loadMonthlyReport() {
+    const year = document.getElementById("report-year").value;
+    const month = document.getElementById("report-month").value;
+
+    const response = await fetch(`/api/reports/monthly/?year=${year}&month=${month}`);
+    const data = await response.json();
+    prettyPrint("report-result", data);
+}
+</script>
+{% endblock %}

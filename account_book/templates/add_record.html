@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}新增記帳{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1">新增記帳</h2>
+                        <p class="text-muted mb-0">請填寫一筆新的收入或支出資料</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'account_book:home' %}" class="btn btn-outline-secondary">返回首頁</a>
+                        <a href="{% url 'account_book:record_list' %}" class="btn btn-outline-primary">查看明細</a>
+                    </div>
+                </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.record_type.id_for_label }}" class="form-label">記錄類型</label>
+                        {{ form.record_type }}
+                        {% if form.record_type.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.record_type.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.category.id_for_label }}" class="form-label">類別</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.category.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.amount.id_for_label }}" class="form-label">金額</label>
+                        {{ form.amount }}
+                        {% if form.amount.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.amount.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.note.id_for_label }}" class="form-label">備註</label>
+                        {{ form.note }}
+                        {% if form.note.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.note.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.record_date.id_for_label }}" class="form-label">日期</label>
+                        {{ form.record_date }}
+                        {% if form.record_date.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.record_date.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.record_time.id_for_label }}" class="form-label">時間</label>
+                        {{ form.record_time }}
+                        {% if form.record_time.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.record_time.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger mt-4" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">儲存記帳</button>
+                    <a href="{% url 'account_book:home' %}" class="btn btn-outline-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</div>
+{% endblock %}

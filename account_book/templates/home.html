@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}首頁{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">本月記帳總覽</h2>
+        <p class="text-muted mb-0">目前月份：{{ year }} 年 {{ month }} 月</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'account_book:add_record' %}" class="btn btn-primary">新增記帳</a>
+        <a href="{% url 'account_book:record_list' %}" class="btn btn-outline-secondary">查看明細</a>
+        <a href="{% url 'account_book:report_page' %}" class="btn btn-outline-primary">查看報表</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title text-success">本月收入</h5>
+                <p class="display-6 fw-bold mb-0 text-success">{{ total_income }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title text-danger">本月支出</h5>
+                <p class="display-6 fw-bold mb-0 text-danger">{{ total_expense }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title text-primary">本月結餘</h5>
+                <p class="display-6 fw-bold mb-0">{{ balance }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">支出類別統計</h5>
+
+                {% if expense_by_category %}
+                    <ul class="list-group list-group-flush">
+                        {% for item in expense_by_category %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ item.category }}</span>
+                                <span class="badge bg-danger rounded-pill">{{ item.total }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="alert alert-light border mb-0">
+                        本月沒有支出資料。
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">收入類別統計</h5>
+
+                {% if income_by_category %}
+                    <ul class="list-group list-group-flush">
+                        {% for item in income_by_category %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ item.category }}</span>
+                                <span class="badge bg-success rounded-pill">{{ item.total }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="alert alert-light border mb-0">
+                        本月沒有收入資料。
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
